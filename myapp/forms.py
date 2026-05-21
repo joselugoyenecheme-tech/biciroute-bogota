@@ -1,6 +1,7 @@
-from django import forms
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.models import User
 
-class EjemploForm(forms.Form):
-    nombre = forms.CharField(label='Nombre', max_length=100)
-    email = forms.EmailField(label='Correo')
-    mensaje = forms.CharField(label='Mensaje', widget=forms.Textarea)
+class RegistroForm(UserCreationForm):
+    class Meta:
+        model = User
+        fields = ["username", "password1", "password2"]

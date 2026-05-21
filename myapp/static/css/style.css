@@ -1,0 +1,164 @@
+body {
+
+    background: linear-gradient(
+        135deg,
+        #f8fafc,
+        #e2e8f0
+    );
+
+    font-family: Arial, sans-serif;
+
+}
+
+
+/* NAVBAR */
+
+.navbar {
+
+    background: #0f172a !important;
+
+}
+
+
+/* CARD */
+
+.glass-card {
+
+    background: white;
+
+    border-radius: 20px;
+
+    padding: 30px;
+
+    box-shadow:
+        0 10px 25px rgba(0,0,0,0.1);
+
+}
+
+
+/* INPUTS */
+
+.form-control {
+
+    height: 50px;
+
+    border-radius: 12px;
+
+    border: 1px solid #cbd5e1;
+
+    background: white;
+
+}
+
+
+.form-control:focus {
+
+    border-color: #2563eb;
+
+    box-shadow:
+        0 0 0 0.2rem rgba(37,99,235,.15);
+
+}
+
+
+/* BOTONES */
+
+.btn-dark {
+
+    height: 50px;
+
+    border-radius: 12px;
+
+    background: #0f172a;
+
+    border: none;
+
+}
+
+
+.btn-dark:hover {
+
+    background: #1e293b;
+
+}
+
+
+.btn-success {
+
+    border-radius: 12px;
+
+}
+
+
+.btn-primary {
+
+    border-radius: 12px;
+
+}
+
+
+.btn-danger {
+
+    border-radius: 12px;
+
+}
+
+
+/* MAPA */
+
+#map {
+
+    height: 85vh;
+
+    border-radius: 20px;
+
+}
+
+
+/* TITULOS */
+
+h1, h2, h3, h4, h5 {
+
+    font-weight: bold;
+
+    color: #0f172a;
+
+}
+
+
+/* SIDEBAR */
+
+.sidebar {
+
+    height: 85vh;
+
+}
+
+
+/* CARDS DASHBOARD */
+
+.stat-card {
+
+    background: white;
+
+    border-radius: 20px;
+
+    padding: 25px;
+
+    box-shadow:
+        0 5px 15px rgba(0,0,0,0.08);
+
+    text-align: center;
+
+}
+
+
+.stat-number {
+
+    font-size: 40px;
+
+    font-weight: bold;
+
+    color: #2563eb;
+
+}
