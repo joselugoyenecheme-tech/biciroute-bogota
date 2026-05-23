@@ -11,4 +11,9 @@ urlpatterns = [
     path('login/', views.login_custom, name="login"),
     path('logout/', auth_views.LogoutView.as_view(), name="logout"),
     path('dashboard/', views.dashboard, name="dashboard"),
+path(
+    'guardar-ruta/',
+    views.guardar_ruta,
+    name='guardar_ruta'
+),
 ]

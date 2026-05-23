@@ -39,7 +39,40 @@
 
                     {% csrf_token %}
 
-                    <div class="mb-3">
+<div class="mb-3">
+
+    <label>
+        Nombre
+    </label>
+
+    <input
+        type="text"
+        name="first_name"
+        class="form-control"
+        placeholder="Ingresa tu nombre"
+        required
+    >
+
+</div>
+
+
+<div class="mb-3">
+
+    <label>
+        Apellido
+    </label>
+
+    <input
+        type="text"
+        name="last_name"
+        class="form-control"
+        placeholder="Ingresa tu apellido"
+        required
+    >
+
+</div>
+                 
+   <div class="mb-3">
 
                         <label>
                             Usuario

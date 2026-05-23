@@ -34,8 +34,21 @@
                     🚲 BiciRoute Bogotá
 
                 </h1>
+{% if messages %}
 
-                {% if error %}
+    {% for message in messages %}
+
+        <div class="alert alert-success">
+
+            {{ message }}
+
+        </div>
+
+    {% endfor %}
+
+{% endif %}
+                
+{% if error %}
 
                     <div class="alert alert-danger">
 

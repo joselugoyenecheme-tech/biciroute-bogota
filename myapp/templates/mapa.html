@@ -11,7 +11,6 @@
         rel="stylesheet"
     >
 
-
     <!-- Leaflet -->
     <link
         rel="stylesheet"
@@ -40,7 +39,16 @@
 <nav class="navbar navbar-dark bg-dark px-3 d-flex justify-content-between">
 
     <span class="navbar-brand mb-0 h1">
+
         🚲 BiciRoute Bogotá
+
+        <span class="text-light ms-3">
+
+            Bienvenido,
+            {{ request.user.first_name }}
+
+        </span>
+
     </span>
 
     <!-- LOGOUT -->
@@ -48,7 +56,10 @@
 
         {% csrf_token %}
 
-        <button type="submit" class="btn btn-outline-light">
+        <button
+            type="submit"
+            class="btn btn-outline-light"
+        >
 
             Cerrar sesión
 
@@ -64,18 +75,25 @@
 
     <div class="row">
 
-        <!-- PANEL IZQUIERDO -->
-        <div class="col-md-3 bg-white p-3 shadow-sm rounded">
+        <!-- PANEL -->
+        <div
+            class="col-md-3 bg-white p-4 shadow rounded"
+            style="height: 80vh; overflow-y: auto;"
+        >
 
-            <h4 class="mb-3">
+            <h4 class="mb-4">
+
                 Buscar Ruta
+
             </h4>
 
             <!-- ORIGEN -->
             <div class="mb-3">
 
                 <label class="form-label">
+
                     Origen
+
                 </label>
 
                 <input
@@ -91,19 +109,21 @@
             <div class="mb-3">
 
                 <label class="form-label">
+
                     Destino
+
                 </label>
 
                 <input
                     type="text"
                     id="destinoInput"
                     class="form-control"
-                    placeholder="Ej: Universidad Nacional"
+                    placeholder="Ej: Monserrate"
                 >
 
             </div>
 
-            <!-- UBICACION -->
+            <!-- UBICACIÓN -->
             <button
                 class="btn btn-success w-100 mb-3"
                 onclick="usarUbicacion()"
@@ -123,6 +143,16 @@
 
             </button>
 
+            <!-- FINALIZAR -->
+            <button
+                class="btn btn-dark w-100 mb-3"
+                onclick="finalizarRuta()"
+            >
+
+                ✅ Finalizar Ruta
+
+            </button>
+
             <!-- RESET -->
             <button
                 class="btn btn-danger w-100"
@@ -132,6 +162,62 @@
                 Nueva Ruta
 
             </button>
+
+            <hr>
+
+            <!-- HISTORIAL -->
+            <h5 class="mt-4">
+
+                Historial
+
+            </h5>
+
+            <div
+                style="
+                    max-height: 250px;
+                    overflow-y: auto;
+                "
+            >
+
+                {% for ruta in rutas %}
+
+                    <div class="card mb-2 p-2">
+
+                        <strong>
+
+    {{ ruta.origen }}
+
+    →
+
+    {{ ruta.destino }}
+
+</strong>
+
+                        <small>
+
+                            {{ ruta.distancia|floatformat:2 }} km
+
+                        </small>
+
+                        <small class="text-muted">
+
+                            {{ ruta.fecha|date:"d M Y H:i" }}
+
+                        </small>
+
+                    </div>
+
+                {% empty %}
+
+                    <p>
+
+                        No hay rutas guardadas
+
+                    </p>
+
+                {% endfor %}
+
+            </div>
 
         </div>
 
@@ -155,12 +241,22 @@
 <script>
 
     // =========================
+    // VARIABLES HISTORIAL
+    // =========================
+
+    let destinoActual = "";
+    let distanciaActual = 0;
+
+
+    // =========================
     // LIMITES BOGOTÁ
     // =========================
 
     const bogotaBounds = [
+
         [4.45, -74.25],
         [4.85, -73.95]
+
     ];
 
 
@@ -182,10 +278,13 @@
     // =========================
 
     L.tileLayer(
+
         'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+
         {
             attribution: 'OpenStreetMap'
         }
+
     ).addTo(map);
 
 
@@ -216,17 +315,24 @@
                 map.setView([lat, lon], 15);
 
                 L.marker([lat, lon])
+
                     .addTo(map)
+
                     .bindPopup("📍 Tu ubicación")
+
                     .openPopup();
 
-                alert("Ubicación cargada como origen");
+                alert(
+                    "Ubicación cargada como origen"
+                );
 
             },
 
             function(error) {
 
-                alert("No se pudo obtener la ubicación");
+                alert(
+                    "No se pudo obtener la ubicación"
+                );
 
             }
 
@@ -242,7 +348,9 @@
     async function buscarDireccion(texto) {
 
         const response = await fetch(
+
             `https://nominatim.openstreetmap.org/search?format=json&q=${texto} Bogotá`
+
         );
 
         const data = await response.json();
@@ -250,8 +358,10 @@
         if (data.length > 0) {
 
             return [
+
                 parseFloat(data[0].lat),
                 parseFloat(data[0].lon)
+
             ];
 
         }
@@ -268,26 +378,41 @@
     async function buscarRutaTexto() {
 
         const origenTexto =
-            document.getElementById("origenInput").value;
+            document.getElementById(
+                "origenInput"
+            ).value;
 
         const destinoTexto =
-            document.getElementById("destinoInput").value;
+            document.getElementById(
+                "destinoInput"
+            ).value;
 
 
-        // SI NO HAY ORIGEN MANUAL
+        destinoActual = destinoTexto;
+
+
+        // SI NO HAY ORIGEN
         if (!origen) {
 
-            origen = await buscarDireccion(origenTexto);
+            origen =
+                await buscarDireccion(
+                    origenTexto
+                );
 
         }
 
-        destino = await buscarDireccion(destinoTexto);
+        destino =
+            await buscarDireccion(
+                destinoTexto
+            );
 
 
         // VALIDAR
         if (!origen || !destino) {
 
-            alert("No se encontró origen o destino");
+            alert(
+                "No se encontró origen o destino"
+            );
 
             return;
 
@@ -304,11 +429,16 @@
 
         // MARCADORES
         L.marker(origen)
+
             .addTo(map)
+
             .bindPopup("Origen");
 
+
         L.marker(destino)
+
             .addTo(map)
+
             .bindPopup("Destino");
 
 
@@ -327,46 +457,208 @@
 
         // VALIDAR RESPUESTA
         if (
-            !data.routes ||
-            data.routes.length === 0
+
+            !data.features ||
+            data.features.length === 0
+
         ) {
 
-            alert("No se pudo calcular la ruta");
+            alert(
+                "No se pudo calcular la ruta"
+            );
 
             return;
 
         }
 
 
-        // COORDENADAS
-        const coords =
-    data.features[0].geometry.coordinates;
+// DISTANCIA
+distanciaActual =
+
+    data.features[0]
+    .properties
+    .summary
+    .distance / 1000;
 
 
-        // FORMATO LEAFLET
-        const puntos = coords.map(coord => [
+// COORDENADAS
+const coords =
 
-            coord[1],
-            coord[0]
+    data.features[0]
+    .geometry
+    .coordinates;
 
-        ]);
+
+// CONVERTIR PARA LEAFLET
+const puntos = [];
+
+for(let i = 0; i < coords.length; i++){
+
+    puntos.push([
+
+        coords[i][1],
+        coords[i][0]
+
+    ]);
+
+}
 
 
-        // DIBUJAR RUTA
-        rutaLayer = L.polyline(
+// DIBUJAR RUTA
+rutaLayer = L.polyline(
 
-            puntos,
+    puntos,
 
-            {
-                color: 'red',
-                weight: 6
-            }
+    {
+        color: 'red',
+        weight: 6
+    }
 
-        ).addTo(map);
+).addTo(map);
+
+
+// AJUSTAR MAPA
+map.fitBounds(
+    rutaLayer.getBounds()
+);
+
+
+alert(
+
+    `Ruta calculada: ${distanciaActual.toFixed(2)} km`
+
+);
 
 
         // AJUSTAR MAPA
-        map.fitBounds(rutaLayer.getBounds());
+        map.fitBounds(
+            rutaLayer.getBounds()
+        );
+
+
+        alert(
+
+            `Ruta calculada: ${distanciaActual.toFixed(2)} km`
+
+        );
+
+    }
+
+
+    // =========================
+    // FINALIZAR RUTA
+    // =========================
+
+    async function finalizarRuta() {
+
+        if (!destinoActual) {
+
+            alert(
+                "Primero debes calcular una ruta"
+            );
+
+            return;
+
+        }
+
+        let response = await fetch(
+
+            "/guardar-ruta/",
+
+            {
+
+                method: "POST",
+
+                headers: {
+
+                    "Content-Type":
+
+                        "application/x-www-form-urlencoded",
+
+                    "X-CSRFToken":
+
+                        getCookie("csrftoken")
+
+                },
+
+                body:
+
+    `origen=${document.getElementById("origenInput").value}` +
+
+    `&destino=${destinoActual}` +
+
+    `&distancia=${distanciaActual}`
+
+            }
+
+        );
+
+        let data = await response.json();
+
+        if (data.success) {
+
+            alert(
+                "Ruta guardada correctamente"
+            );
+
+            location.reload();
+
+        }
+
+    }
+
+
+    // =========================
+    // CSRF
+    // =========================
+
+    function getCookie(name) {
+
+        let cookieValue = null;
+
+        if (
+            document.cookie &&
+            document.cookie !== ''
+        ) {
+
+            let cookies =
+                document.cookie.split(';');
+
+            for (
+                let i = 0;
+                i < cookies.length;
+                i++
+            ) {
+
+                let cookie =
+                    cookies[i].trim();
+
+                if (
+
+                    cookie.substring(
+                        0,
+                        name.length + 1
+
+                    ) === (name + '=')
+
+                ) {
+
+                    cookieValue =
+                        decodeURIComponent(
+
+                            cookie.substring(
+                                name.length + 1
+                            )
+
+                        );
+
+                    break;
+
+                }
+            }
+        }
+
+        return cookieValue;
 
     }
 

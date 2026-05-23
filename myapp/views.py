@@ -1,16 +1,16 @@
 from django.shortcuts import render, redirect
 from django.http import JsonResponse
-from django.conf import settings
-
-from django.contrib.auth.decorators import login_required
-from django.contrib.admin.views.decorators import staff_member_required
+from django.contrib import messages
 
 from django.contrib.auth import login, authenticate
+from django.contrib.auth.decorators import login_required
+from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.models import User
 
-import requests
+from .models import Ruta
+from .forms import RegistroForm, CrearUsuarioAdminForm
 
-from .forms import RegistroForm
+import requests
 
 
 # =========================
@@ -23,16 +23,24 @@ def registro(request):
         form = RegistroForm(request.POST)
 
         if form.is_valid():
-            user = form.save()
-            login(request, user)
 
-            return redirect("/mapa/")
+            form.save()
+
+            messages.success(
+                request,
+                "Usuario creado correctamente. Ahora inicia sesión."
+            )
+
+            return redirect("login")
 
     else:
+
         form = RegistroForm()
 
     return render(request, "registro.html", {
+
         "form": form
+
     })
 
 
@@ -41,13 +49,13 @@ def registro(request):
 # =========================
 def login_custom(request):
 
-    # Si ya inició sesión
+    # SI YA INICIÓ SESIÓN
     if request.user.is_authenticated:
 
         if request.user.is_staff:
             return redirect("/dashboard/")
 
-        return redirect("/")
+        return redirect("/mapa/")
 
     if request.method == "POST":
 
@@ -55,9 +63,11 @@ def login_custom(request):
         password = request.POST.get("password")
 
         user = authenticate(
+
             request,
             username=username,
             password=password
+
         )
 
         if user is not None:
@@ -72,20 +82,22 @@ def login_custom(request):
             return redirect("/mapa/")
 
         else:
+
             return render(request, "login.html", {
+
                 "error": "Usuario o contraseña incorrectos"
+
             })
 
     return render(request, "login.html")
 
 
 # =========================
-# MAPA
+# INICIO
 # =========================
-
 def inicio(request):
 
-    # NO logueado
+    # NO LOGUEADO
     if not request.user.is_authenticated:
         return redirect("/login/")
 
@@ -96,15 +108,27 @@ def inicio(request):
     # USUARIO NORMAL
     return redirect("/mapa/")
 
+
+# =========================
+# MAPA
+# =========================
 @login_required
 def mapa(request):
-    return render(request, "mapa.html")
+
+    rutas = Ruta.objects.filter(
+        usuario=request.user
+    ).order_by('-fecha')
+
+    return render(request, "mapa.html", {
+
+        "rutas": rutas
+
+    })
 
 
 # =========================
 # API CALCULAR RUTA
 # =========================
-@login_required
 def calcular_ruta(request):
 
     origen_lat = request.GET.get("origen_lat")
@@ -113,30 +137,102 @@ def calcular_ruta(request):
     destino_lat = request.GET.get("destino_lat")
     destino_lon = request.GET.get("destino_lon")
 
+
     url = "https://api.openrouteservice.org/v2/directions/cycling-regular/geojson"
 
+
     headers = {
-        "Authorization": settings.ORS_API_KEY,
-        "Content-Type": "application/json"
+
+        "Authorization":
+
+        "eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6ImU2YjQxMjJiNzU3NzQyYzg4NDY0YzZhMjliYjUyZDMzIiwiaCI6Im11cm11cjY0In0=",
+
+        "Content-Type":
+
+        "application/json"
+
     }
 
+
     body = {
-    "coordinates": [
-        [float(origen_lon), float(origen_lat)],
-        [float(destino_lon), float(destino_lat)]
-    ],
-    "instructions": False,
-    "geometry": True,
-    "geometry_simplify": False
-}
+
+        "coordinates": [
+
+            [
+
+                float(origen_lon),
+                float(origen_lat)
+
+            ],
+
+            [
+
+                float(destino_lon),
+                float(destino_lat)
+
+            ]
+
+        ]
+
+    }
+
 
     response = requests.post(
+
         url,
+
         json=body,
+
         headers=headers
+
     )
 
-    return JsonResponse(response.json())
+
+    data = response.json()
+
+    print(data)
+
+    return JsonResponse(data)
+
+
+# =========================
+# GUARDAR RUTA
+# =========================
+@login_required
+def guardar_ruta(request):
+
+    if request.method == "POST":
+
+        origen = request.POST.get("origen")
+
+        destino = request.POST.get("destino")
+
+        distancia = request.POST.get("distancia")
+
+
+        Ruta.objects.create(
+
+            usuario=request.user,
+
+            origen=origen,
+
+            destino=destino,
+
+            distancia=distancia
+
+        )
+
+        return JsonResponse({
+
+            "success": True
+
+        })
+
+    return JsonResponse({
+
+        "success": False
+
+    })
 
 
 # =========================
@@ -146,9 +242,31 @@ def calcular_ruta(request):
 def dashboard(request):
 
     total_usuarios = User.objects.count()
-    total_rutas = 0
+
+    if request.method == "POST":
+
+        form = CrearUsuarioAdminForm(request.POST)
+
+        if form.is_valid():
+
+            form.save()
+
+            messages.success(
+
+                request,
+                "Usuario creado correctamente"
+
+            )
+
+            return redirect("/dashboard/")
+
+    else:
+
+        form = CrearUsuarioAdminForm()
 
     return render(request, "dashboard.html", {
+
         "total_usuarios": total_usuarios,
-        "total_rutas": total_rutas
+        "form": form
+
     })
